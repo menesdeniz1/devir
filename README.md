@@ -4,7 +4,7 @@ A single-player browser strategy game: push through five ages along one lane, ba
 
 **Play:** https://menesdeniz.itch.io/devir (English and Turkish)
 
-**For engineers:** TypeScript, PixiJS 8, Vite. The simulation core (`src/data`, `src/sim`, `src/ai`) is deterministic: no DOM, no `Math.random`, no timers. Game state is plain JSON, with seeded randomness and checksummed saves. An architecture test enforces the layer rules. Unit tests (Vitest), a production build and a 200-game headless soak run in CI; end-to-end tests (Playwright) are in `e2e/`. Headless match, tournament and soak tools (`npm run sim`) are used for balance.
+**For engineers:** TypeScript, PixiJS 8, Vite. The simulation core (`src/data`, `src/sim`, `src/ai`) is deterministic: no DOM, no `Math.random`, no timers. Game state is plain JSON, with seeded randomness and checksummed saves. An architecture test enforces the layer rules. Type checking, unit tests (Vitest), a production build and a 200-game headless soak that checks state invariants run in CI; end-to-end tests (Playwright; Chromium, Firefox and WebKit) are in `e2e/` and are run locally, not in CI. There are no image or audio files: units, towers and bases are drawn in code, and sound effects and music are synthesized with the Web Audio API. Headless match, tournament and soak tools (`npm run sim`) are used for balance.
 
 **How it was built:** by directing AI coding agents. I designed the architecture, the test strategy and the acceptance criteria. Design documents are in `docs/` (Turkish).
 
@@ -24,10 +24,14 @@ The source is public for reading. No license is granted for reuse.
 - **Amaç:** rakibin üssünü yık, kendi üssünü koru.
 - **Birlikler** kendi üssünden çıkıp kendiliğinden ilerler ve savaşır. Üç rol vardır: ön hat, ağır birliği yener;
   ağır birlik, menzilli kümesini ezer; menzilli birlik, ön hattı yıpratır.
-- **Altın** zamanla ve düşman öldürerek gelir. **Deneyim** öldürerek birikir ve yeni çağın kilidini açar.
+- **Rakip** bilgisayardır; üç zorluk vardır: Kolay, Normal, Zor.
+- **Altın** zamanla ve düşman öldürerek gelir. **Deneyim** öldürmelerden ve rakip üsse verilen hasardan birikir ve
+  yeni çağın kilidini açar.
 - **Kuleler** üssünü savunur ama üssü tek başına korumaz. **Özel yetenek** her çağda değişir.
 - **Maden:** koridorun ortasındaki madeni tutan taraf her saniye altın kazanır; yarısı madenin deposunda birikir,
-  madeni sahibinden alan depoyu yağmalar. Deneyim öldürmelerden ve rakip üsse verilen hasardan gelir.
+  madeni sahibinden alan depoyu yağmalar.
+- **Aşınma:** 13:00'ten sonra iki üs de her saniye azami canının binde 5'ini kaybeder; maç uzayıp kilitlenmez.
+  Varsayılan olarak açıktır, maç kurulumunda kapatılabilir.
 - İlk açılışta öğretici önerilir; ana menüden istediğin zaman tekrar açabilirsin.
 
 | Eylem | Klavye |
@@ -37,6 +41,7 @@ The source is public for reading. No license is granted for reuse.
 | Özel yetenek | Q, sonra koridora tıkla (veya ←/→ ile hedefle, Enter/Q ile uygula) |
 | Hedeflemeyi iptal et | Esc veya sağ tık |
 | Çağ atla | E |
+| Oyun hızı (1× / 1,5× / 2× / 3×) | F |
 | Duraklat / devam et | P veya Esc |
 
 Kuleler fareyle kurulur ve satılır. Tüm kısayollar Ayarlar ekranında listelenir.
