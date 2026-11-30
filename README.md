@@ -4,7 +4,7 @@ A single-player browser strategy game: push through five ages along one lane, ba
 
 **Play:** https://menesdeniz.itch.io/devir (English and Turkish)
 
-**For engineers:** TypeScript, PixiJS 8, Vite. The simulation core (`src/data`, `src/sim`, `src/ai`) is deterministic: no DOM, no `Math.random`, no timers. Game state is plain JSON, with seeded randomness and checksummed saves. An architecture test enforces the layer rules. Type checking, unit tests (Vitest), a production build and a 200-game headless soak that checks state invariants run in CI; end-to-end tests (Playwright; Chromium, Firefox and WebKit) are in `e2e/` and are run locally, not in CI. There are no image or audio files: units, towers and bases are drawn in code, and sound effects and music are synthesized with the Web Audio API. Headless match, tournament and soak tools (`npm run sim`) are used for balance.
+**For engineers:** TypeScript, PixiJS 8, Vite. The simulation core (`src/data`, `src/sim`, `src/ai`) is deterministic: no DOM, no `Math.random`, no timers. Game state is plain JSON, with seeded randomness and checksummed saves. An architecture test enforces the layer rules. Type checking, unit tests (Vitest), a production build and a 200-game headless soak that checks state invariants run in CI; end-to-end tests (Playwright; Chromium, Firefox and WebKit) are in `e2e/` and are run locally. There are no image or audio files: units, towers and bases are drawn in code, and sound effects and music are synthesized with the Web Audio API. Headless match, tournament and soak tools (`npm run sim`) are used for balance.
 
 **How it was built:** by directing AI coding agents. I designed the architecture, the test strategy and the acceptance criteria. Design documents are in `docs/` (Turkish).
 
