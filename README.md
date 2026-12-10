@@ -6,6 +6,18 @@ A single-player browser strategy game: push through five ages along one lane, ba
 
 **For engineers:** TypeScript, PixiJS 8, Vite. The simulation core (`src/data`, `src/sim`, `src/ai`) is deterministic: no DOM, no `Math.random`, no timers. Game state is plain JSON, with seeded randomness and checksummed saves. An architecture test enforces the layer rules. Type checking, unit tests (Vitest), a production build and a 200-game headless soak that checks state invariants run in CI; end-to-end tests (Playwright; Chromium, Firefox and WebKit) are in `e2e/` and are run locally. There are no image or audio files: units, towers and bases are drawn in code, and sound effects and music are synthesized with the Web Audio API. Headless match, tournament and soak tools (`npm run sim`) are used for balance.
 
+**Layout:** `src/data` holds every balance and content number (ages, units, towers, abilities, AI profiles). `src/sim` runs a fixed-order tick over plain state, with its own seeded RNG (`src/sim/rng.ts`) and a state hash (`src/sim/hash.ts`). `src/ai` holds the computer opponent, which sees only an observation and issues the same commands as the player. `src/match` runs matches headless. `src/game` owns the fixed-step loop, saves and settings; `src/render`, `src/art`, `src/audio` and `src/ui` sit on top. `tests/architecture.test.ts` fails the build if `data`, `sim`, `ai` or `match` import a higher layer or use `document`, `window`, `Math.random`, `Date` or timers. Saves are validated on load in order: parse, version, checksum, structure, data references, state invariants (`src/game/save.ts`).
+
+**Build and test** (Node.js 22.12 or newer):
+
+```bash
+npm ci
+npm run dev                          # dev server; add ?debug for the developer panel
+npm run check                        # typecheck + Vitest + production build
+npm run e2e                          # Playwright end-to-end tests
+npm run sim -- soak --games 200      # headless matches with invariant and stall checks
+```
+
 **How it was built:** by directing AI coding agents. I designed the architecture, the test strategy and the acceptance criteria. Design documents are in `docs/` (Turkish).
 
 The source is public for reading. No license is granted for reuse.
@@ -48,7 +60,7 @@ Kuleler fareyle kurulur ve satılır. Tüm kısayollar Ayarlar ekranında listel
 
 ## Geliştirme
 
-Gereksinim: Node.js 20+ (geliştirmede Node 24 kullanıldı).
+Gereksinim: Node.js 22.12+ (Vitest 5 bunu ister; geliştirmede Node 24 kullanıldı).
 
 ```bash
 npm ci
