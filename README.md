@@ -4,6 +4,12 @@ A single-player browser strategy game: push through five ages along one lane, ba
 
 **Play:** https://menesdeniz.itch.io/devir (English and Turkish)
 
+![A match in the industrial age: both armies fighting over the gold mine in the middle of the lane](store/en-ekran-3-industrial-raid.png)
+
+| Ancient age | Medieval age | Future age |
+|---|---|---|
+| ![Ancient age match](store/en-ekran-2-ancient-mine.png) | ![Medieval age match](store/en-ekran-4-medieval-store.png) | ![Future age match](store/en-ekran-5-future.png) |
+
 ## How to play
 
 - Train frontline, ranged and heavy units; they march down the lane and fight on their own. There are three computer difficulty levels.
