@@ -4,21 +4,47 @@ A single-player browser strategy game: push through five ages along one lane, ba
 
 **Play:** https://menesdeniz.itch.io/devir (English and Turkish)
 
-**For engineers:** TypeScript, PixiJS 8, Vite. The simulation core (`src/data`, `src/sim`, `src/ai`) is deterministic: no DOM, no `Math.random`, no timers. Game state is plain JSON, with seeded randomness and checksummed saves. An architecture test enforces the layer rules. Type checking, unit tests (Vitest), a production build and a 200-game headless soak that checks state invariants run in CI; end-to-end tests (Playwright; Chromium, Firefox and WebKit) are in `e2e/` and are run locally. There are no image or audio files: units, towers and bases are drawn in code, and sound effects and music are synthesized with the Web Audio API. Headless match, tournament and soak tools (`npm run sim`) are used for balance.
+## How to play
 
-**Layout:** `src/data` holds every balance and content number (ages, units, towers, abilities, AI profiles). `src/sim` runs a fixed-order tick over plain state, with its own seeded RNG (`src/sim/rng.ts`) and a state hash (`src/sim/hash.ts`). `src/ai` holds the computer opponent, which sees only an observation and issues the same commands as the player. `src/match` runs matches headless. `src/game` owns the fixed-step loop, saves and settings; `src/render`, `src/art`, `src/audio` and `src/ui` sit on top. `tests/architecture.test.ts` fails the build if `data`, `sim`, `ai` or `match` import a higher layer or use `document`, `window`, `Math.random`, `Date` or timers. Saves are validated on load in order: parse, version, checksum, structure, data references, state invariants (`src/game/save.ts`).
+- Train frontline, ranged and heavy units; they march down the lane and fight on their own. There are three computer difficulty levels.
+- Gold comes over time and from kills. XP comes from kills and base damage. With enough XP you can pay gold to age up, which brings new units, towers and a special ability.
+- Build towers in the slots in front of your base, and hold the gold mine in the middle of the lane for extra income. Take it from the enemy to raid its stored gold.
+- After 13:00 both bases slowly erode so that a match ends; you can turn this off in match setup.
+- A skippable tutorial is offered on first launch.
 
-**Build and test** (Node.js 22.12 or newer):
+| Action | Keys |
+|---|---|
+| Train frontline / ranged / heavy | 1 / 2 / 3 |
+| Cancel the last waiting order | Backspace |
+| Special ability | Q, then click the lane, or aim with ← / → and press Enter or Q |
+| Age up | E |
+| Game speed (1×, 1.5×, 2×, 3×) | F |
+| Pause / resume | P or Esc (Esc or right click cancels aiming) |
+
+Towers are built and sold from the slot menu.
+
+**Limits:** needs a current desktop browser with WebGL2 (Chrome, Edge, Firefox or Safari 17+) and a window of at least 1280×720; there is no touch or mobile layout. There is one save slot, kept in the browser's local storage, with no sync between devices.
+
+## For engineers
+
+TypeScript, PixiJS 8, Vite. The simulation core (`src/data`, `src/sim`, `src/ai`) is deterministic: no DOM, no `Math.random`, no timers. Game state is plain JSON, with seeded randomness and checksummed saves. An architecture test enforces the layer rules. Type checking, unit tests (Vitest), a production build and a 200-game headless soak that checks state invariants run in CI; end-to-end tests (Playwright; Chromium, Firefox and WebKit) are in `e2e/` and are run locally. The game ships no image or audio files: units, towers and bases are drawn in code, and sound effects and music are synthesized with the Web Audio API. Headless match, tournament and soak tools (`npm run sim`) are used for balance.
+
+**Layout:** `src/data` holds every balance and content number (ages, units, towers, abilities, AI profiles). `src/sim` runs a fixed-order tick over plain state, with its own seeded RNG (`src/sim/rng.ts`) and a state hash (`src/sim/hash.ts`). `src/ai` holds the computer opponent, which sees only an observation and issues the same commands as the player. `src/match` runs matches headless. `src/game` owns the fixed-step loop, saves and settings; `src/render`, `src/art`, `src/audio` and `src/ui` sit on top. `tests/architecture.test.ts` fails if `data`, `sim`, `ai` or `match` import a higher layer or use `document`, `window`, `Math.random`, `Date` or timers. Saves are validated on load: parse, version, checksum, structure, data references, state invariants (`src/game/save.ts`).
+
+**Build and test** (Node.js 22 (22.12 or newer), 24, or 26+):
 
 ```bash
 npm ci
 npm run dev                          # dev server; add ?debug for the developer panel
 npm run check                        # typecheck + Vitest + production build
+npx playwright install               # once, to download the test browsers
 npm run e2e                          # Playwright end-to-end tests
 npm run sim -- soak --games 200      # headless matches with invariant and stall checks
 ```
 
-**How it was built:** by directing AI coding agents. I designed the architecture, the test strategy and the acceptance criteria. Design documents are in `docs/` (Turkish).
+## How it was built
+
+Built by directing AI coding agents. I designed the architecture, the test strategy and the acceptance criteria. Design documents are in `docs/` (Turkish).
 
 The source is public for reading. No license is granted for reuse.
 
@@ -37,8 +63,8 @@ The source is public for reading. No license is granted for reuse.
 - **Birlikler** kendi üssünden çıkıp kendiliğinden ilerler ve savaşır. Üç rol vardır: ön hat, ağır birliği yener;
   ağır birlik, menzilli kümesini ezer; menzilli birlik, ön hattı yıpratır.
 - **Rakip** bilgisayardır; üç zorluk vardır: Kolay, Normal, Zor.
-- **Altın** zamanla ve düşman öldürerek gelir. **Deneyim** öldürmelerden ve rakip üsse verilen hasardan birikir ve
-  yeni çağın kilidini açar.
+- **Altın** zamanla ve düşman öldürerek gelir. **Deneyim** öldürmelerden ve rakip üsse verilen hasardan birikir;
+  eşik dolunca altın ödeyerek yeni çağa geçersin.
 - **Kuleler** üssünü savunur ama üssü tek başına korumaz. **Özel yetenek** her çağda değişir.
 - **Maden:** koridorun ortasındaki madeni tutan taraf her saniye altın kazanır; yarısı madenin deposunda birikir,
   madeni sahibinden alan depoyu yağmalar.
@@ -56,17 +82,18 @@ The source is public for reading. No license is granted for reuse.
 | Oyun hızı (1× / 1,5× / 2× / 3×) | F |
 | Duraklat / devam et | P veya Esc |
 
-Kuleler fareyle kurulur ve satılır. Tüm kısayollar Ayarlar ekranında listelenir.
+Kulelerin ayrı bir kısayolu yoktur; yuvaya tıklanıp açılan menüden kurulur ve satılır. Kısayollar Ayarlar ekranında listelenir.
 
 ## Geliştirme
 
-Gereksinim: Node.js 22.12+ (Vitest 5 bunu ister; geliştirmede Node 24 kullanıldı).
+Gereksinim: Node.js 22 (22.12+), 24 veya 26+ (Vitest 5 bunu ister; CI Node 24 kullanır).
 
 ```bash
 npm ci
-npm run dev        # http://localhost:5173 — ?debug ile geliştirici paneli
-npm run check      # tip denetimi + birim testleri + üretim derlemesi
-npm run e2e        # Playwright uçtan uca testleri
+npm run dev             # http://localhost:5173 — ?debug ile geliştirici paneli
+npm run check           # tip denetimi + birim testleri + üretim derlemesi
+npx playwright install  # bir kez: test tarayıcılarını indirir
+npm run e2e             # Playwright uçtan uca testleri
 ```
 
 Denge araçları ve diğer komutlar için [CLAUDE.md](CLAUDE.md); tasarım ve mimari için `docs/` klasörü
@@ -83,4 +110,5 @@ Denge araçları ve diğer komutlar için [CLAUDE.md](CLAUDE.md); tasarım ve mi
    [`store/itch-sayfasi.md`](store/itch-sayfasi.md).
 
 Aynı `dist/` klasörü GitHub Pages veya Cloudflare Pages gibi herhangi bir statik barındırmada da çalışır.
-Desteklenen tarayıcılar: Chrome, Edge, Firefox (son iki ana sürüm), Safari 17+; WebGL2 gerekir.
+Desteklenen tarayıcılar: Chrome, Edge, Firefox (son iki ana sürüm), Safari 17+; WebGL2 gerekir. En küçük pencere 1280×720;
+mobil/dokunmatik düzen yoktur.
